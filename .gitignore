@@ -1,0 +1,25 @@
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Claude project state
+.claude/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Node / build artifacts
+node_modules/
+dist/
+build/
+*.log
+npm-debug.log*
+
+# Local annotations / temp files
+script-annotations.json
+*.bak
+*.tmp

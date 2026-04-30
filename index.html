@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分镜提示词生成器</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>分镜提示词生成器</h1>
+  <p>选择参数，生成中英双语提示词，一键复制</p>
+</header>
+
+<div class="mode-switch">
+  <button class="mode-btn active" onclick="setMode('image')">画面提示词</button>
+  <button class="mode-btn" onclick="setMode('video')">视频分镜表</button>
+</div>
+
+<div class="page-wrap">
+  <div class="main-col">
+    <!-- ===== Image Mode Sections ===== -->
+    <div class="section" data-mode="image">
+      <div class="section-header"><span class="section-num">1</span><span class="section-title">自定义内容</span></div>
+      <textarea class="text-input" id="customContent" placeholder="输入自定义前缀内容，如风格、氛围、色调等…" rows="2"></textarea>
+    </div>
+    <div class="section" data-mode="image">
+      <div class="section-header"><span class="section-num">2</span><span class="section-title">景别</span><span class="section-subtitle">可多选</span></div>
+      <div class="tags" id="shotSize"></div>
+    </div>
+    <div class="section" data-mode="image">
+      <div class="section-header"><span class="section-num">3</span><span class="section-title">机位</span><span class="section-subtitle">可多选</span></div>
+      <div class="tags" id="cameraPosition"></div>
+    </div>
+    <div class="section" data-mode="image">
+      <div class="section-header"><span class="section-num">4</span><span class="section-title">景深</span><span class="section-subtitle">可多选</span></div>
+      <div class="tags" id="dof"></div>
+    </div>
+    <div class="section" data-mode="image">
+      <div class="section-header"><span class="section-num">5</span><span class="section-title">灯光</span><span class="section-subtitle">可多选 | 右键查看描述</span></div>
+      <div class="tags" id="lighting"></div>
+    </div>
+    <div class="section" data-mode="image">
+      <div class="section-header"><span class="section-num">6</span><span class="section-title">镜头特殊效果</span><span class="section-subtitle">可多选</span></div>
+      <div class="tags" id="lensEffect"></div>
+    </div>
+    <div class="section" data-mode="image">
+      <div class="section-header"><span class="section-num">7</span><span class="section-title">构图</span><span class="section-subtitle">可多选</span></div>
+      <div class="tags" id="composition"></div>
+    </div>
+    <div class="section" data-mode="image">
+      <div class="section-header"><span class="section-num">8</span><span class="section-title">画面构成</span><span class="section-subtitle">选中图片后在网格中绘制位置</span></div>
+      <div class="ratio-switch">
+        <button class="ratio-btn active" onclick="setRatio('16:9')">16 : 9</button>
+        <button class="ratio-btn" onclick="setRatio('21:9')">21 : 9</button>
+      </div>
+      <div class="toggle-row">
+        <label class="toggle"><input type="checkbox" id="refModeToggle" onchange="toggleRefMode()"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+        <span class="toggle-label">参考模式 <span id="refModeStatus" style="color:var(--text2);opacity:.5">关</span></span>
+      </div>
+      <div class="layer-tabs" id="layerTabs"></div>
+      <div class="grid-wrapper"><div class="frame-grid ratio-16-9" id="frameGrid"></div></div>
+      <div class="grid-hint">
+        <span id="gridStatus">未选择</span>
+        <button class="grid-clear-btn" onclick="clearCurrentLayer()">清除当前图层</button>
+        <button class="grid-clear-btn" onclick="clearAllLayers()">清除全部</button>
+      </div>
+    </div>
+    <div class="section" data-mode="image">
+      <div class="section-header"><span class="section-num">9</span><span class="section-title">人物动作</span><span class="section-subtitle">与图片图层同步</span></div>
+      <div class="layer-tabs" id="actionTabs"></div>
+      <textarea class="text-input" id="actionInput" placeholder="输入该图片中的人物动作…" rows="2"></textarea>
+    </div>
+    <div class="section" data-mode="image">
+      <div class="section-header"><span class="section-num">10</span><span class="section-title">画面内容</span></div>
+      <textarea class="text-input" id="sceneContent" placeholder="描述画面中的具体内容，如人物动作、场景细节、光线等…" rows="3"></textarea>
+    </div>
+    <div class="section" data-mode="image">
+      <div class="section-header"><span class="section-num">11</span><span class="section-title">附加项</span><span class="section-subtitle">自动保存</span></div>
+      <textarea class="text-input" id="extraContent" placeholder="输入额外补充内容，刷新后不会丢失…" rows="2"></textarea>
+    </div>
+
+    <!-- Image mode output -->
+    <div class="output-section" data-mode="image">
+      <div class="output-title">生成结果</div>
+      <div class="prompt-block">
+        <div class="prompt-label">
+          <span class="prompt-lang">中文 Prompt</span>
+          <button class="copy-btn" onclick="copyPrompt('zh')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            复制
+          </button>
+        </div>
+        <div class="prompt-text" id="outputZh"><span class="empty">选择参数后自动生成…</span></div>
+      </div>
+      <div class="prompt-block">
+        <div class="prompt-label">
+          <span class="prompt-lang">English Prompt</span>
+          <button class="copy-btn" onclick="copyPrompt('en')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+        <div class="prompt-text" id="outputEn"><span class="empty">Auto-generated after selection…</span></div>
+      </div>
+      <button class="clear-btn" onclick="clearAll()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+        清空所有
+      </button>
+    </div>
+
+    <!-- Storyboard table moved to side panel in video mode -->
+
+    <!-- Shot number floating badge (image mode) -->
+    <div class="shot-badge" data-mode="image" id="shotBadge">镜 #1</div>
+  </div>
+
+  <!-- ===== Right: Side Panel ===== -->
+  <div class="side-col">
+    <!-- Video mode: storyboard table on top -->
+    <div class="sb-side-wrap" data-mode="video">
+      <div class="section" style="margin-bottom:0">
+        <div class="side-title">分镜表
+          <span class="sb-side-count" id="sbSideCount"></span>
+        </div>
+        <div class="sb-toolbar">
+          <button class="sb-add-btn" onclick="sbAddRow()">+ 添加镜头</button>
+          <button class="sb-export-btn" onclick="sbCopyAllVPrompt()">复制全部</button>
+          <button class="sb-export-btn" onclick="sbExportCSV()">导出CSV</button>
+          <button class="sb-export-btn sb-del-all" onclick="sbClearAll()">清空</button>
+        </div>
+        <div class="sb-table-wrap">
+          <table class="sb-table">
+            <thead>
+              <tr>
+                <th class="col-num">镜号</th>
+                <th>景别</th>
+                <th>机位</th>
+                <th>景深</th>
+                <th>灯光</th>
+                <th>构图</th>
+                <th>运镜</th>
+                <th class="col-wide">内容</th>
+                <th>声音</th>
+                <th class="col-vprompt">整合 V Prompt</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="sbBody"></tbody>
+          </table>
+        </div>
+        <div id="sbEmpty" class="sb-empty">在画面模式复制 prompt 后自动同步镜头</div>
+      </div>
+    </div>
+
+    <div class="section" style="margin-bottom:0;position:relative">
+      <div class="side-title">剧本</div>
+      <div class="script-area" id="scriptArea" contenteditable="true" data-placeholder="在此粘贴或输入剧本内容，选中文本后可发送到各区…"></div>
+    </div>
+
+    <!-- Image mode: history -->
+    <div class="history-section" data-mode="image">
+      <div class="side-title">历史记录</div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty">暂无记录，复制 prompt 后自动保存</div>
+      </div>
+      <div class="history-footer" id="historyFooter" style="display:none">
+        <div class="history-footer-row">
+          <button class="history-io-btn" onclick="exportHistory()">导出</button>
+          <button class="history-io-btn" onclick="document.getElementById('importFile').click()">导入</button>
+          <button class="history-clear-btn" onclick="clearHistory()">清空历史</button>
+        </div>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importHistory(event)">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Script floating action bar -->
+<div class="script-action-bar" id="scriptActionBar">
+  <button class="script-action-btn" style="background:var(--ann-custom)" onclick="sendToTarget('customContent')" title="发送到 自定义内容">1</button>
+  <button class="script-action-btn" style="background:var(--ann-action)" onclick="sendToTarget('actionInput')" title="发送到 人物动作">9</button>
+  <button class="script-action-btn" style="background:var(--ann-scene)" onclick="sendToTarget('sceneContent')" title="发送到 画面内容">10</button>
+  <button class="script-action-btn" style="background:var(--ann-extra)" onclick="sendToTarget('extraContent')" title="发送到 附加项">11</button>
+</div>
+
+<!-- Annotation hover tooltip -->
+<div class="annotation-tip" id="annotationTip"></div>
+
+<!-- Lighting Tooltip -->
+<div class="light-tooltip" id="lightTooltip">
+  <div class="light-tooltip-title" id="lightTooltipTitle"></div>
+  <div class="light-tooltip-desc" id="lightTooltipDesc"></div>
+</div>
+
+<!-- Context Menu -->
+<div class="ctx-menu" id="ctxMenu"></div>
+
+<!-- Layer Settings Modal -->
+<div class="modal-overlay" id="layerModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title"><span class="dot" id="modalDot"></span><span id="modalTitleText"></span></div>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">图片内容描述</label>
+      <input class="modal-input" id="modalDesc" placeholder="如：人物、建筑、树木…" />
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">景层</label>
+      <div class="depth-options" id="depthOptions">
+        <button class="depth-btn" data-depth="前景" onclick="setModalDepth('前景')">前景</button>
+        <button class="depth-btn" data-depth="中景" onclick="setModalDepth('中景')">中景</button>
+        <button class="depth-btn" data-depth="后景" onclick="setModalDepth('后景')">后景</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn modal-btn-secondary" onclick="clearModalDepth()">取消景层设定</button>
+      <button class="modal-btn modal-btn-primary" onclick="saveModal()">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- Storyboard Cell Popup -->
+<div class="sb-cell-popup" id="sbCellPopup">
+  <div class="sb-cell-popup-title" id="sbPopupTitle"></div>
+  <div class="sb-cell-popup-tags" id="sbPopupTags"></div>
+</div>
+
+<!-- Storyboard Text Edit Popup -->
+<div class="sb-text-popup" id="sbTextPopup">
+  <div class="sb-text-popup-title" id="sbTextPopupTitle"></div>
+  <div id="sbTextPopupBody"></div>
+  <div class="sb-text-popup-actions">
+    <button class="modal-btn modal-btn-primary" onclick="sbSaveTextPopup()">确定</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
